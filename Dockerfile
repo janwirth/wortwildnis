@@ -13,6 +13,10 @@
 #
 FROM elixir:1.18 AS builder
 
+# The boot mail's subject names the build (Wortwildnis.OpsMailer).
+ARG GIT_SHA=unknown
+ENV GIT_SHA=$GIT_SHA
+
 # Install build dependencies
 RUN apt-get update -y && apt-get install -y build-essential git curl \
   && apt-get clean && rm -f /var/lib/apt/lists/*_*
@@ -31,6 +35,10 @@ RUN mix local.hex --force && \
 
 # Set build ENV
 ENV MIX_ENV="prod"
+
+# The release_mail path dep (mix.exs: ../../shared/release_mail), a Kamal build context
+COPY --from=release_mail mix.exs /shared/release_mail/mix.exs
+COPY --from=release_mail lib /shared/release_mail/lib
 
 # Install mix dependencies
 COPY mix.exs mix.lock ./

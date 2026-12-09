@@ -36,3 +36,7 @@ npm-debug.log
 /assets/node_modules/
 
 .env
+
+# Written into the build by make deploy (infrastructure repo, mk/prod.mk).
+/priv/release_notes.txt
+/priv/release_mail/

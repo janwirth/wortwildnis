@@ -28,7 +28,12 @@ defmodule Wortwildnis.Application do
     # See https://hexdocs.pm/elixir/Supervisor.html
     # for other strategies and supported options
     opts = [strategy: :one_for_one, name: Wortwildnis.Supervisor]
-    Supervisor.start_link(children, opts)
+
+    with {:ok, pid} <- Supervisor.start_link(children, opts) do
+      Wortwildnis.OpsMailer.attach_error_handler()
+      Wortwildnis.OpsMailer.notify_boot()
+      {:ok, pid}
+    end
   end
 
   # Tell Phoenix to update the endpoint configuration

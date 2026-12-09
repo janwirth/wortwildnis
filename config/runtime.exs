@@ -143,9 +143,14 @@ if config_env() == :prod do
   # In production you need to configure the mailer to use a different adapter.
   # Here is an example configuration for Mailgun:
   #
+  # Cloudflare Email Sending (wortwildnis.de onboarded in the account that holds the zone).
   config :wortwildnis, Wortwildnis.Mailer,
-    adapter: Swoosh.Adapters.Postmark,
-    api_key: System.get_env("POSTMARK_API_KEY")
+    adapter: Swoosh.Adapters.Cloudflare,
+    account_id: System.get_env("CF_ACCOUNT_ID") || raise("CF_ACCOUNT_ID is missing"),
+    api_token: System.get_env("CF_EMAIL_TOKEN") || raise("CF_EMAIL_TOKEN is missing")
+
+  # Wortwildnis.OpsMailer: boot mail after each start, one mail per production error.
+  config :wortwildnis, :ops_notifications_enabled, true
 
   #       api_key: System.get_env("MAILGUN_API_KEY"),
   #       domain: System.get_env("MAILGUN_DOMAIN")

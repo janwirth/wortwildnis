@@ -82,6 +82,11 @@ defmodule Wortwildnis.MixProject do
       {:slugify, "~> 1.3.1"},
       {:remote_ip, "~> 1.2"},
       {:swoosh, "~> 1.16"},
+      {:swoosh_cloudflare, "~> 0.5"},
+      # The boot and error mails (projects/shared/release_mail in the infrastructure repo): a path
+      # dep on the checkout this app sits in (projects/wortwildnis/app); the Dockerfile copies it
+      # from Kamal's release_mail build context.
+      {:release_mail, path: "../../shared/release_mail"},
       {:req, "~> 0.5"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
