@@ -202,10 +202,7 @@ defmodule WortwildnisWeb.Layouts do
   attr :current_user, :any, default: nil
 
   def search_form(assigns) do
-    total_count =
-      Wortwildnis.Dictionary.Term
-      |> Ash.read!(actor: assigns.current_user)
-      |> length()
+    total_count = Ash.count!(Wortwildnis.Dictionary.Term, actor: assigns.current_user)
 
     assigns = assign(assigns, :total_count, total_count)
 

@@ -20,8 +20,8 @@ defmodule Wortwildnis.Dictionary.Term do
       index "lower(name)", name: "terms_lower_name_index"
       index [:owner_id]
 
-      # Term.search filters/sorts by `similarity(name, q)` (pg_trgm).
-      # Without this, that's a sequential scan over every term row.
+      # Term.search filters with `name % q`, which uses this gin index, then
+      # drops rows under similarity 0.4. `similarity()` alone cannot use the index.
       index "name gin_trgm_ops", using: "gin", name: "terms_name_trgm_index"
     end
   end
@@ -86,13 +86,11 @@ defmodule Wortwildnis.Dictionary.Term do
     read :search do
       argument :q, :string, allow_nil?: false
 
-      # Filter by trigram similarity cutoff
+      # `%` uses terms_name_trgm_index (threshold 0.3). The similarity
+      # check keeps the 0.4 cutoff and only runs on the index hits.
       filter expr(
-               fragment(
-                 "similarity(?, ?) > 0.4",
-                 name,
-                 ^arg(:q)
-               )
+               fragment("? % ?", name, ^arg(:q)) and
+                 fragment("similarity(?, ?) > 0.4", name, ^arg(:q))
              )
 
       # Order by trigram similarity (desc) - using calculation
